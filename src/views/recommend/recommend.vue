@@ -17,7 +17,7 @@
           <template v-for="(item, index) in dailyRecommendSongs">
             <div :key="item.id" class="daily-song-item" @click="playDailySong(item, index)">
               <div class="song-cover">
-                <img :src="item.al.picUrl" alt="">
+                <img :src="getCoverUrl(item)" alt="">
                 <div class="play-overlay">
                   <i class="el-icon-video-play"></i>
                 </div>
@@ -25,9 +25,9 @@
               <div class="song-info">
                 <div class="song-name">{{item.name}}</div>
                 <div class="song-artist">
-                  <template v-for="(artist, i) in item.ar">
+                  <template v-for="(artist, i) in getArtists(item)">
                     <span :key="i">{{artist.name}}</span>
-                    <span :key="'sep-' + i" v-if="i < item.ar.length - 1"> / </span>
+                    <span :key="'sep-' + i" v-if="i < getArtists(item).length - 1"> / </span>
                   </template>
                 </div>
               </div>
@@ -201,6 +201,26 @@ export default {
         ;[newArray[i], newArray[j]] = [newArray[j], newArray[i]]
       }
       return newArray
+    },
+    // 获取歌曲封面URL（兼容不同数据格式）
+    getCoverUrl (song) {
+      if (song.al && song.al.picUrl) {
+        return song.al.picUrl
+      }
+      if (song.album && song.album.picUrl) {
+        return song.album.picUrl
+      }
+      return ''
+    },
+    // 获取歌手数组（兼容不同数据格式）
+    getArtists (song) {
+      if (song.ar && song.ar.length > 0) {
+        return song.ar
+      }
+      if (song.artists && song.artists.length > 0) {
+        return song.artists
+      }
+      return []
     },
     // 刷新推荐歌单
     refreshPlaylists () {

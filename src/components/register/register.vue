@@ -122,14 +122,19 @@ export default {
             return this.$message.warning('你还没有注册过，请先注册')
           } else {
             this.$http.get('/captcha/sent', { params: this.phoneForm }).then(() => {
+              this.$message.success('验证码已发送')
               this.show = false
+              if (this.name === '注册') {
+                this.registerForm.phone = this.phoneForm.phone
+              } else {
+                this.forgetForm.phone = parseInt(this.phoneForm.phone)
+              }
+            }).catch(() => {
+              this.$message.error('验证码发送失败，请稍后重试')
             })
-            if (this.name === '注册') {
-              this.registerForm.phone = this.phoneForm.phone
-            } else {
-              this.forgetForm.phone = this.phoneForm.phone
-            }
           }
+        }).catch(() => {
+          this.$message.error('检查手机号是否存在失败')
         })
       })
     },
@@ -139,19 +144,28 @@ export default {
           return this.$message.error('请填写完整信息')
         }
         this.$http.get('/register/cellphone', { params: this.registerForm }).then(() => {
-          let t = 3
+          this.$message.success('注册成功')
           this.innerVisible = true
-          setInterval(() => {
-            if (t === 0) {
+          this.time = 3
+          const timer = setInterval(() => {
+            if (this.time <= 0) {
+              clearInterval(timer)
+              this.innerVisible = false
               this.phoneLogin(1)
             } else {
-              this.time = t
-              t--
+              this.time--
             }
           }, 1000)
         }).catch(err => {
-          if (err.code === 503) {
+          console.error('注册错误:', err)
+          if (err && err.code === 503) {
             this.$message.error('验证码错误')
+          } else if (err && err.code === 502) {
+            this.$message.error('该手机号已被注册')
+          } else if (err && err.message) {
+            this.$message.error(err.message)
+          } else {
+            this.$message.error('注册失败，请检查信息是否正确')
           }
         })
       })
@@ -162,18 +176,25 @@ export default {
           return this.$message.error('请填写完整信息')
         }
         this.$http.get('/register/cellphone', { params: this.forgetForm }).then(() => {
-          let t = 2
+          this.$message.success('密码修改成功')
           this.innerVisible = true
-          setInterval(() => {
-            if (t === 0) {
+          this.time = 2
+          const timer = setInterval(() => {
+            if (this.time <= 0) {
+              clearInterval(timer)
+              this.innerVisible = false
               this.phoneLogin(1)
             } else {
-              this.time = t
-              t--
+              this.time--
             }
           }, 1000)
-        }).catch(() => {
-          this.$message.error('验证码错误')
+        }).catch(err => {
+          console.error('修改密码错误:', err)
+          if (err && err.code === 503) {
+            this.$message.error('验证码错误')
+          } else {
+            this.$message.error('密码修改失败，请检查信息是否正确')
+          }
         })
       })
     },
