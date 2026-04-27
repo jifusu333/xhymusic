@@ -58,6 +58,14 @@
           <img :src="headImgUrl" alt="hhh" slot="reference" class="avatar">
           <div>name</div>
         </el-popover>
+        <div class="mySinger my-favorite" @click="goMyFavorite" v-if="favoritePlaylist">
+          <i class="el-icon-star-on"></i>我的喜欢
+          <span class="favorite-count">{{favoritePlaylist.trackCount}}首</span>
+        </div>
+        <div class="mySinger my-favorite" @click="showLoginTip" v-else>
+          <i class="el-icon-star-off"></i>我的喜欢
+          <span class="favorite-count">登录后查看</span>
+        </div>
         <div class="mySinger" @click="goMyMusic('singer')"><i class="el-icon-coordinate"></i>我的歌手</div>
         <div class="mySinger" @click="goMyMusic('video')"><i class="el-icon-coordinate"></i>我的视频</div>
         <div v-for="(item, index) in playlists" :key="index" class="aside" @click="goMyMusic(item.id)">
@@ -259,6 +267,21 @@ export default {
           name: name
         }
       })
+    },
+    // 进入我的喜欢页面
+    goMyFavorite () {
+      if (this.favoritePlaylist) {
+        this.$router.push({
+          path: '/myMusic',
+          query: {
+            name: this.favoritePlaylist.id
+          }
+        })
+      }
+    },
+    // 显示登录提示
+    showLoginTip () {
+      this.loginVisible = true
     }
   },
   computed: {
@@ -279,6 +302,13 @@ export default {
     // 从vuex中得到用户id
     accountId () {
       return this.$store.state.accountId
+    },
+    // 我的喜欢歌单（通常是用户的第一个歌单）
+    favoritePlaylist () {
+      if (this.playlists && this.playlists.length > 0) {
+        return this.playlists[0]
+      }
+      return null
     }
   }
 }
@@ -417,7 +447,23 @@ export default {
     box-sizing border-box
     padding 5px 20px 5px 20px
     cursor pointer
+    display flex
+    justify-content space-between
+    align-items center
   .mySinger:hover
     color white
     background-color #2d2c2c
+  // 我的喜欢样式
+  .my-favorite
+    i.el-icon-star-on
+      color #ffc107
+    i.el-icon-star-off
+      color #888888
+    &:hover i.el-icon-star-off
+      color #ffc107
+  .favorite-count
+    font-size 12px
+    color #888888
+  .my-favorite:hover .favorite-count
+    color #fff
 </style>
